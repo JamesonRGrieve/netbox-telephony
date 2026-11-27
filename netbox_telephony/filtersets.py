@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+import django_filters
+from dcim.models import Site
+from django.db.models import Q
+from netbox.filtersets import NetBoxModelFilterSet
+from tenancy.models import Tenant
+from virtualization.models import VirtualMachine
+
+from . import choices
+from .models import CarrierAccount, E911Address, Extension, PhoneNumber, SipTrunk
+
+# django-filter does not derive `<fk>_id` from a bare FK in Meta.fields; NetBox convention is an
+# explicit `<fk>_id` filter by PK.
+
+
+def _fk(field, queryset, label):
+    return django_filters.ModelMultipleChoiceFilter(field_name=field, queryset=queryset, label=label)
+
+
+class CarrierAccountFilterSet(NetBoxModelFilterSet):
+    tenant_id = _fk("tenant", Tenant.objects.all(), "Tenant (ID)")
+    carrier = django_filters.MultipleChoiceFilter(choices=choices.CarrierChoices)
+
+    class Meta:
+        model = CarrierAccount
+        fields = ["id", "name", "account_id"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
+
+
+class SipTrunkFilterSet(NetBoxModelFilterSet):
+    account_id = _fk("account", CarrierAccount.objects.all(), "Carrier account (ID)")
+    pbx_id = _fk("pbx", VirtualMachine.objects.all(), "PBX (ID)")
+    auth = django_filters.MultipleChoiceFilter(choices=choices.TrunkAuthChoices)
+
+    class Meta:
+        model = SipTrunk
+        fields = ["id", "username", "server"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(username__icontains=value) | Q(description__icontains=value))
+
+
+class E911AddressFilterSet(NetBoxModelFilterSet):
+    site_id = _fk("site", Site.objects.all(), "Site (ID)")
+    country = django_filters.MultipleChoiceFilter(choices=choices.CountryChoices)
+
+    class Meta:
+        model = E911Address
+        fields = ["id", "name", "city", "state", "postal_code"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value) | Q(full_name__icontains=value) | Q(street_name__icontains=value)
+        )
+
+
+class ExtensionFilterSet(NetBoxModelFilterSet):
+    pbx_id = _fk("pbx", VirtualMachine.objects.all(), "PBX (ID)")
+    tenant_id = _fk("tenant", Tenant.objects.all(), "Tenant (ID)")
+
+    class Meta:
+        model = Extension
+        fields = ["id", "number", "name"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(number__icontains=value) | Q(name__icontains=value))
+
+
+class PhoneNumberFilterSet(NetBoxModelFilterSet):
+    account_id = _fk("account", CarrierAccount.objects.all(), "Carrier account (ID)")
+    tenant_id = _fk("tenant", Tenant.objects.all(), "Tenant (ID)")
+    trunk_id = _fk("trunk", SipTrunk.objects.all(), "Trunk (ID)")
+    e911_address_id = _fk("e911_address", E911Address.objects.all(), "E911 address (ID)")
+    destination_id = _fk("destination", Extension.objects.all(), "Destination extension (ID)")
+
+    class Meta:
+        model = PhoneNumber
+        fields = ["id", "number", "cnam", "sms"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(Q(number__icontains=value) | Q(description__icontains=value))

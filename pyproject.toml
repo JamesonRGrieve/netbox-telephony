@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox-telephony"
+version = "0.0.1"
+description = "NetBox source of truth for business telephony: carrier accounts, SIP trunks, phone numbers, e911 addresses and PBX extensions"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "Jameson" }]
+keywords = ["netbox", "netbox-plugin", "voip", "sip", "pbx", "did", "e911", "freepbx", "voip.ms"]
+classifiers = ["Framework :: Django", "Programming Language :: Python :: 3"]
+# Standalone: FKs only core NetBox (tenancy, virtualization, dcim). No required_plugins.
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/JamesonRGrieve/netbox-telephony"
+
+[tool.setuptools.packages.find]
+include = ["netbox_telephony*"]
+
+[tool.setuptools.package-data]
+netbox_telephony = ["templates/netbox_telephony/*.html"]
+
+[tool.black]
+line-length = 120
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "netbox.settings"
+python_files = ["test_*.py"]
