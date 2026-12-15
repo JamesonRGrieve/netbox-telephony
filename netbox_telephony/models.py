@@ -21,6 +21,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
+from netbox_services.validators import validate_openbao_ref  # N8: services owns the rule; re-exported for migrations
 
 from .choices import (
     AddressTypeChoices,
@@ -37,16 +38,6 @@ from .choices import (
 _DIGITS = re.compile(r"[0-9]{10,15}")
 _EXTENSION = re.compile(r"[0-9]{2,8}")
 _CODEC = re.compile(r"[a-z0-9]+(;[a-z0-9]+)*")
-
-
-def validate_openbao_ref(value):
-    """An OpenBao KV path: contains ``/``, never ``://`` or ``@``. Blank is unset."""
-    if not value:
-        return
-    if "://" in value or "@" in value:
-        raise ValidationError("Must be an OpenBao KV path, not a URL or literal value.")
-    if "/" not in value:
-        raise ValidationError("Must be an OpenBao KV path; it has to contain '/'.")
 
 
 def validate_number(value):

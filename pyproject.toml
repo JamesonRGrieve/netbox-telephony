@@ -13,8 +13,8 @@ license = "AGPL-3.0-or-later"
 authors = [{ name = "Jameson" }]
 keywords = ["netbox", "netbox-plugin", "voip", "sip", "pbx", "did", "e911", "freepbx", "voip.ms"]
 classifiers = ["Framework :: Django", "Programming Language :: Python :: 3"]
-# Standalone: FKs only core NetBox (tenancy, virtualization, dcim). No required_plugins.
-dependencies = []
+# FKs only core NetBox (tenancy, virtualization, dcim). The OpenBao-reference validator is netbox-services' (N8).
+dependencies = ["netbox-services"]
 
 [project.urls]
 Repository = "https://github.com/JamesonRGrieve/netbox-telephony"

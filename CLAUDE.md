@@ -4,8 +4,9 @@ AGPL-3.0 NetBox 4.6 plugin, the SoT for carrier accounts, SIP trunks, phone numb
 extensions (Zephyrex card 437). Sibling plugins (`../netbox-surveillance`, `../netbox-meshcore`) set the
 conventions; the Zephyrex SOP collective holds the cross-repo rules.
 
-- **Standalone:** FKs only core NetBox (`tenancy.Tenant`, `virtualization.VirtualMachine`, `dcim.Site`); no
-  `required_plugins`.
+- **Core FKs only:** `tenancy.Tenant`, `virtualization.VirtualMachine`, `dcim.Site`. `validate_openbao_ref` is
+  netbox-services' (N8), re-exported from `models.py` for the migrations, so `required_plugins = ["netbox_services"]`.
+  netbox-surveillance requires this plugin (its SipEndpoint links an Extension, N7).
 - **Secret policy:** no password or API key is ever a field. `*_ref` fields are OpenBao paths checked by
   `validate_openbao_ref`.
 - **Typed columns only:** no JSON blobs, no config_context.
