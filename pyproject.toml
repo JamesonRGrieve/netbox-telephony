@@ -23,11 +23,32 @@ Repository = "https://github.com/JamesonRGrieve/netbox-telephony"
 include = ["netbox_telephony*"]
 
 [tool.setuptools.package-data]
-netbox_telephony = ["templates/netbox_telephony/*.html"]
+netbox_telephony = ["templates/netbox_telephony/*.html", "py.typed"]
 
-[tool.black]
+[tool.ruff]
 line-length = 120
+# Django-generated migrations keep the framework's own list literals.
+extend-exclude = ["netbox_telephony/migrations"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "netbox.settings"
 python_files = ["test_*.py"]
+
+# Ratchets (Code Quality and Testing; Python §3, §12): tools/ratchet.py compares every metric with .ratchet-baseline.json.
+[tool.basedpyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+include = ["netbox_telephony", "tools"]
+exclude = ["netbox_telephony/migrations"]
+reportUnnecessaryTypeIgnoreComment = "error"
+
+[tool.coverage.run]
+branch = true
+source = ["netbox_telephony"]
+omit = ["*/migrations/*", "*/tests/*"]
+# Django's --parallel runner forks workers; coverage follows them and the gate combines their data.
+concurrency = ["multiprocessing"]
+parallel = true
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:"]
