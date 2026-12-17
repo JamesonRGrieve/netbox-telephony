@@ -27,7 +27,7 @@ class NetBoxTelephonyConfig(PluginConfig):
     base_url = "telephony"
     min_version = "4.6.0"
     max_version = "4.6.99"
-    required_plugins = ["netbox_services"]
+    required_plugins = ("netbox_services",)
 
 
 config = NetBoxTelephonyConfig
