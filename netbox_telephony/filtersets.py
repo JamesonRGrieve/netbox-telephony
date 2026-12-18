@@ -23,7 +23,7 @@ class CarrierAccountFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = CarrierAccount
-        fields = ["id", "name", "account_id"]
+        fields = ("id", "name", "account_id")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
@@ -36,7 +36,7 @@ class SipTrunkFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = SipTrunk
-        fields = ["id", "username", "server"]
+        fields = ("id", "username", "server")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(username__icontains=value) | Q(description__icontains=value))
@@ -48,7 +48,7 @@ class E911AddressFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = E911Address
-        fields = ["id", "name", "city", "state", "postal_code"]
+        fields = ("id", "name", "city", "state", "postal_code")
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -62,7 +62,7 @@ class ExtensionFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = Extension
-        fields = ["id", "number", "name"]
+        fields = ("id", "number", "name")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(number__icontains=value) | Q(name__icontains=value))
@@ -77,7 +77,7 @@ class PhoneNumberFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = PhoneNumber
-        fields = ["id", "number", "cnam", "sms"]
+        fields = ("id", "number", "cnam", "sms")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(number__icontains=value) | Q(description__icontains=value))

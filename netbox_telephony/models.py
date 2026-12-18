@@ -83,7 +83,7 @@ class CarrierAccount(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
 
     def __str__(self):
         return self.name
@@ -122,8 +122,8 @@ class SipTrunk(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["account", "username"]
-        constraints = [models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username")]
+        ordering = ("account", "username")
+        constraints = (models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),)
 
     def __str__(self):
         return f"{self.account} {self.username}"
@@ -155,7 +155,7 @@ class E911Address(_Base):
     )
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
         verbose_name = "E911 address"
         verbose_name_plural = "E911 addresses"
 
@@ -189,8 +189,8 @@ class Extension(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["pbx", "number"]
-        constraints = [models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number")]
+        ordering = ("pbx", "number")
+        constraints = (models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number"),)
 
     def __str__(self):
         return f"{self.number} {self.name}"
@@ -231,7 +231,7 @@ class PhoneNumber(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["number"]
+        ordering = ("number",)
 
     def __str__(self):
         return self.number

@@ -84,16 +84,16 @@ class SipTrunkTest(TestCase):
 
 class E911AddressTest(TestCase):
     def _address(self, **kw):
-        base = dict(
-            name="office",
-            full_name="Example Co",
-            street_number="100",
-            street_name="Main St",
-            city="Edmonton",
-            state="AB",
-            postal_code="T5J 0A1",
-            email="ops@example.com",
-        )
+        base = {
+            "name": "office",
+            "full_name": "Example Co",
+            "street_number": "100",
+            "street_name": "Main St",
+            "city": "Edmonton",
+            "state": "AB",
+            "postal_code": "T5J 0A1",
+            "email": "ops@example.com",
+        }
         return E911Address(**{**base, **kw})
 
     def test_unit_needs_type_and_number(self):

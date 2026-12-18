@@ -2,24 +2,26 @@
 """Choice sets. Carrier-specific codes (VoIP.ms's getAuthTypes, getNAT, …) are mapped by the
 realizing provider; these hold the carrier-neutral meaning."""
 
+from typing import Any, ClassVar
+
 from utilities.choices import ChoiceSet
 
 
 class CarrierChoices(ChoiceSet):
     VOIPMS = "voipms"
-    CHOICES = [(VOIPMS, "VoIP.ms", "blue")]
+    CHOICES = ((VOIPMS, "VoIP.ms", "blue"),)
 
 
 class TrunkAuthChoices(ChoiceSet):
     PASSWORD = "password"
     IP = "ip"
-    CHOICES = [(PASSWORD, "Username / password"), (IP, "Static IP")]
+    CHOICES = ((PASSWORD, "Username / password"), (IP, "Static IP"))
 
 
 class TrunkDeviceChoices(ChoiceSet):
     PBX = "pbx"
     PHONE = "phone"
-    CHOICES = [(PBX, "PBX / gateway"), (PHONE, "Phone / ATA / softphone")]
+    CHOICES = ((PBX, "PBX / gateway"), (PHONE, "Phone / ATA / softphone"))
 
 
 class DTMFChoices(ChoiceSet):
@@ -27,7 +29,7 @@ class DTMFChoices(ChoiceSet):
     RFC2833 = "rfc2833"
     INBAND = "inband"
     INFO = "info"
-    CHOICES = [(AUTO, "Auto"), (RFC2833, "RFC 2833"), (INBAND, "In-band"), (INFO, "SIP INFO")]
+    CHOICES = ((AUTO, "Auto"), (RFC2833, "RFC 2833"), (INBAND, "In-band"), (INFO, "SIP INFO"))
 
 
 class NATChoices(ChoiceSet):
@@ -35,25 +37,25 @@ class NATChoices(ChoiceSet):
     NO = "no"
     ROUTE = "route"
     NEVER = "never"
-    CHOICES = [(YES, "Yes"), (NO, "No"), (ROUTE, "Route"), (NEVER, "Never")]
+    CHOICES = ((YES, "Yes"), (NO, "No"), (ROUTE, "Route"), (NEVER, "Never"))
 
 
 class RouteChoices(ChoiceSet):
     VALUE = "value"
     PREMIUM = "premium"
-    CHOICES = [(VALUE, "Value"), (PREMIUM, "Premium")]
+    CHOICES = ((VALUE, "Value"), (PREMIUM, "Premium"))
 
 
 class CountryChoices(ChoiceSet):
     CA = "CA"
     US = "US"
-    CHOICES = [(CA, "Canada"), (US, "United States")]
+    CHOICES = ((CA, "Canada"), (US, "United States"))
 
 
 class LanguageChoices(ChoiceSet):
     EN = "EN"
     FR = "FR"
-    CHOICES = [(EN, "English"), (FR, "French")]
+    CHOICES = ((EN, "English"), (FR, "French"))
 
 
 class AddressTypeChoices(ChoiceSet):
@@ -83,7 +85,7 @@ class AddressTypeChoices(ChoiceSet):
     TRAILER = "Trailer"
     UNIT = "Unit"
     UPPER = "Upper"
-    CHOICES = [
+    CHOICES: ClassVar[Any] = [
         (v, v)
         for v in (
             APARTMENT,

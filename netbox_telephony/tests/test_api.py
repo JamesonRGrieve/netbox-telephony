@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST CRUD against a real DB and the real API client (no mocks)."""
 
+from typing import Any, ClassVar
+
 from tenancy.models import Tenant
 from utilities.testing import APIViewTestCases
 
@@ -26,8 +28,8 @@ _CRUD = (
 
 class CarrierAccountAPITest(*_CRUD):
     model = CarrierAccount
-    brief_fields = ["carrier", "display", "id", "name", "url"]
-    bulk_update_data = {"description": "updated"}
+    brief_fields: ClassVar[Any] = ["carrier", "display", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -38,8 +40,8 @@ class CarrierAccountAPITest(*_CRUD):
 
 class SipTrunkAPITest(*_CRUD):
     model = SipTrunk
-    brief_fields = ["account", "display", "id", "url", "username"]
-    bulk_update_data = {"description": "updated"}
+    brief_fields: ClassVar[Any] = ["account", "display", "id", "url", "username"]
+    bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -54,8 +56,8 @@ class SipTrunkAPITest(*_CRUD):
 
 class E911AddressAPITest(*_CRUD):
     model = E911Address
-    brief_fields = ["display", "full_name", "id", "name", "url"]
-    bulk_update_data = {"other_info": "updated"}
+    brief_fields: ClassVar[Any] = ["display", "full_name", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"other_info": "updated"}
 
     @classmethod
     def _addr(cls, name):
@@ -79,8 +81,8 @@ class E911AddressAPITest(*_CRUD):
 
 class ExtensionAPITest(*_CRUD):
     model = Extension
-    brief_fields = ["display", "id", "number", "pbx", "url"]
-    bulk_update_data = {"description": "updated"}
+    brief_fields: ClassVar[Any] = ["display", "id", "number", "pbx", "url"]
+    bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -92,8 +94,8 @@ class ExtensionAPITest(*_CRUD):
 
 class PhoneNumberAPITest(*_CRUD):
     model = PhoneNumber
-    brief_fields = ["account", "display", "id", "number", "url"]
-    bulk_update_data = {"description": "updated"}
+    brief_fields: ClassVar[Any] = ["account", "display", "id", "number", "url"]
+    bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
     def setUpTestData(cls):
