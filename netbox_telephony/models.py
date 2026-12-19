@@ -124,6 +124,7 @@ class SipTrunk(_Base):
 
     class Meta:
         ordering: ClassVar[list[str]] = ["account", "username"]
+        verbose_name = "SIP trunk"
         constraints = (models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),)
 
     def __str__(self):

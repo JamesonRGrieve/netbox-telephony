@@ -56,6 +56,19 @@ class TelephonyViewsTest(_TestCase):
         self.assertContains(resp, "view-account")
         self.assertContains(resp, "prod/x/external/voipms/a/api")
 
+    def test_detail_shows_names_and_choice_labels(self) -> None:
+        trunk = self.objects["siptrunk"]
+        resp = self.client.get(trunk.get_absolute_url())
+        for text in (
+            "SIP Trunk",
+            "Device Type",
+            f"<td>{trunk.get_auth_display()}</td>",
+            f"<td>{trunk.get_device_type_display()}</td>",
+        ):
+            with self.subTest(text=text):
+                self.assertContains(resp, text)
+        self.assertNotContains(resp, f"<td>{trunk.device_type}</td>")
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 
