@@ -69,6 +69,12 @@ class TelephonyViewsTest(_TestCase):
                 self.assertContains(resp, text)
         self.assertNotContains(resp, f"<td>{trunk.device_type}</td>")
 
+    def test_detail_shows_ticks_and_initialisms(self) -> None:
+        resp = self.client.get(self.objects["phonenumber"].get_absolute_url())
+        self.assertContains(resp, "SMS")
+        for text in ("<td>True</td>", "<td>False</td>"):
+            self.assertNotContains(resp, text)
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 
