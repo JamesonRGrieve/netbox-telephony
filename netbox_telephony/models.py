@@ -16,6 +16,7 @@ validated by :func:`validate_openbao_ref`.
 """
 
 import re
+from typing import ClassVar
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -83,7 +84,7 @@ class CarrierAccount(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("name",)
+        ordering: ClassVar[list[str]] = ["name"]
 
     def __str__(self):
         return self.name
@@ -122,7 +123,7 @@ class SipTrunk(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("account", "username")
+        ordering: ClassVar[list[str]] = ["account", "username"]
         constraints = (models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),)
 
     def __str__(self):
@@ -155,7 +156,7 @@ class E911Address(_Base):
     )
 
     class Meta:
-        ordering = ("name",)
+        ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "E911 address"
         verbose_name_plural = "E911 addresses"
 
@@ -189,7 +190,7 @@ class Extension(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("pbx", "number")
+        ordering: ClassVar[list[str]] = ["pbx", "number"]
         constraints = (models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number"),)
 
     def __str__(self):
@@ -231,7 +232,7 @@ class PhoneNumber(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("number",)
+        ordering: ClassVar[list[str]] = ["number"]
 
     def __str__(self):
         return self.number
