@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST CRUD against a real DB and the real API client (no mocks)."""
 
+import unittest
 from typing import Any, ClassVar
 
 from tenancy.models import Tenant
@@ -24,7 +25,13 @@ class _CRUD(
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
-    pass
+    """Shared CRUD bases. A TestCase subclass with no model would itself be collected, so skip it."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        if cls is _CRUD:
+            raise unittest.SkipTest("abstract API test base")
+        super().setUpClass()
 
 
 class CarrierAccountAPITest(_CRUD):
