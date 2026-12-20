@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model validation against a real test database (no mocks)."""
 
+from __future__ import annotations
+
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -111,6 +113,11 @@ class E911AddressTest(TestCase):
 
 
 class PhoneNumberTest(TestCase):
+    acct: CarrierAccount
+    ext: Extension
+    pbx: VirtualMachine
+    trunk: SipTrunk
+
     def setUp(self) -> None:
         self.pbx = make_vm("pbx")
         self.acct = make_account()

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST CRUD against a real DB and the real API client (no mocks)."""
 
+from __future__ import annotations
+
 import unittest
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from tenancy.models import Tenant
 from utilities.testing import APIViewTestCases
@@ -11,6 +13,9 @@ from netbox_telephony.choices import CarrierChoices, TrunkAuthChoices
 from netbox_telephony.models import CarrierAccount, E911Address, Extension, PhoneNumber, SipTrunk
 
 from .test_models import make_vm
+
+if TYPE_CHECKING:
+    from django.db.models import Model
 
 
 class _Namespace:
@@ -35,7 +40,9 @@ class _CRUD(
 
 
 class CarrierAccountAPITest(_CRUD):
-    model = CarrierAccount
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = CarrierAccount
     brief_fields: ClassVar[Any] = ["carrier", "display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
@@ -47,7 +54,9 @@ class CarrierAccountAPITest(_CRUD):
 
 
 class SipTrunkAPITest(_CRUD):
-    model = SipTrunk
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = SipTrunk
     brief_fields: ClassVar[Any] = ["account", "display", "id", "url", "username"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
@@ -63,7 +72,9 @@ class SipTrunkAPITest(_CRUD):
 
 
 class E911AddressAPITest(_CRUD):
-    model = E911Address
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = E911Address
     brief_fields: ClassVar[Any] = ["display", "full_name", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"other_info": "updated"}
 
@@ -88,7 +99,9 @@ class E911AddressAPITest(_CRUD):
 
 
 class ExtensionAPITest(_CRUD):
-    model = Extension
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = Extension
     brief_fields: ClassVar[Any] = ["display", "id", "number", "pbx", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
@@ -101,7 +114,9 @@ class ExtensionAPITest(_CRUD):
 
 
 class PhoneNumberAPITest(_CRUD):
-    model = PhoneNumber
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = PhoneNumber
     brief_fields: ClassVar[Any] = ["account", "display", "id", "number", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 

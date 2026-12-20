@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
 from django.db.models import Model
 from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
@@ -36,4 +38,4 @@ def _routes(model: type[Model]) -> list[URLPattern]:
     ]
 
 
-urlpatterns = [route for model in MODELS for route in _routes(model)]
+urlpatterns: list[URLPattern] = [route for model in MODELS for route in _routes(model)]

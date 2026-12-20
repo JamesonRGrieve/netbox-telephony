@@ -38,6 +38,11 @@ from .choices import (
     TrunkDeviceChoices,
 )
 
+if TYPE_CHECKING:
+    from dcim.models import Site
+    from tenancy.models import Tenant
+    from virtualization.models import VirtualMachine
+
 _DIGITS = re.compile(r"[0-9]{10,15}")
 _EXTENSION = re.compile(r"[0-9]{2,8}")
 _CODEC = re.compile(r"[a-z0-9]+(;[a-z0-9]+)*")
@@ -74,7 +79,7 @@ class _Base(NetBoxModel):
 class CarrierAccount(_Base):
     name: models.CharField[str] = models.CharField(max_length=100, unique=True)
     carrier: models.CharField[str] = models.CharField(max_length=16, choices=CarrierChoices)
-    tenant = models.ForeignKey(
+    tenant: models.ForeignKey[Tenant | None] = models.ForeignKey(
         "tenancy.Tenant", on_delete=models.PROTECT, null=True, blank=True, related_name="carrier_accounts"
     )
     account_id: models.CharField[str] = models.CharField(
@@ -109,7 +114,7 @@ class SipTrunk(_Base):
     username: models.CharField[str] = models.CharField(
         max_length=64, help_text="The sub-account's name at the carrier."
     )
-    pbx = models.ForeignKey(
+    pbx: models.ForeignKey[VirtualMachine | None] = models.ForeignKey(
         "virtualization.VirtualMachine",
         on_delete=models.PROTECT,
         null=True,
@@ -150,7 +155,9 @@ class SipTrunk(_Base):
     class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["account", "username"]
         verbose_name = "SIP trunk"
-        constraints = (models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),)
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),
+        )
 
     def __str__(self) -> str:
         return f"{self.account} {self.username}"
@@ -179,7 +186,7 @@ class E911Address(_Base):
     )
     email: models.EmailField[str] = models.EmailField(help_text="Where the e911 service sends notices.")
     other_info: models.CharField[str] = models.CharField(max_length=100, blank=True)
-    site = models.ForeignKey(
+    site: models.ForeignKey[Site | None] = models.ForeignKey(
         "dcim.Site", on_delete=models.SET_NULL, null=True, blank=True, related_name="e911_addresses"
     )
 
@@ -202,16 +209,18 @@ class Extension(_Base):
         pbx_id: int
         inbound_numbers: RelatedManager[PhoneNumber]
 
-    pbx = models.ForeignKey("virtualization.VirtualMachine", on_delete=models.PROTECT, related_name="extensions")
+    pbx: models.ForeignKey[VirtualMachine] = models.ForeignKey(
+        "virtualization.VirtualMachine", on_delete=models.PROTECT, related_name="extensions"
+    )
     number: models.CharField[str] = models.CharField(max_length=8, validators=[validate_extension])
     name: models.CharField[str] = models.CharField(max_length=100)
-    tenant = models.ForeignKey(
+    tenant: models.ForeignKey[Tenant | None] = models.ForeignKey(
         "tenancy.Tenant", on_delete=models.SET_NULL, null=True, blank=True, related_name="extensions"
     )
     secret_ref: models.CharField[str] = models.CharField(
         max_length=255, blank=True, validators=[validate_openbao_ref], help_text="OpenBao path of its SIP password."
     )
-    outbound_number = models.ForeignKey(
+    outbound_number: models.ForeignKey[PhoneNumber | None] = models.ForeignKey(
         "PhoneNumber",
         on_delete=models.SET_NULL,
         null=True,
@@ -223,7 +232,9 @@ class Extension(_Base):
 
     class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["pbx", "number"]
-        constraints = (models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number"),)
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number"),
+        )
 
     def __str__(self) -> str:
         return f"{self.number} {self.name}"
@@ -240,7 +251,7 @@ class PhoneNumber(_Base):
     account: models.ForeignKey[CarrierAccount] = models.ForeignKey(
         CarrierAccount, on_delete=models.PROTECT, related_name="numbers"
     )
-    tenant = models.ForeignKey(
+    tenant: models.ForeignKey[Tenant | None] = models.ForeignKey(
         "tenancy.Tenant",
         on_delete=models.PROTECT,
         null=True,
