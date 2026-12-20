@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django_filters
 from dcim.models import Site
 from django.db.models import Q
@@ -9,11 +13,14 @@ from virtualization.models import VirtualMachine
 from . import choices
 from .models import CarrierAccount, E911Address, Extension, PhoneNumber, SipTrunk
 
+if TYPE_CHECKING:
+    from django.db.models import Model, QuerySet
+
 # django-filter does not derive `<fk>_id` from a bare FK in Meta.fields; NetBox convention is an
 # explicit `<fk>_id` filter by PK.
 
 
-def _fk(field, queryset, label):
+def _fk(field: str, queryset: QuerySet[Model], label: str) -> django_filters.ModelMultipleChoiceFilter:
     return django_filters.ModelMultipleChoiceFilter(field_name=field, queryset=queryset, label=label)
 
 
@@ -25,7 +32,7 @@ class CarrierAccountFilterSet(NetBoxModelFilterSet):
         model = CarrierAccount
         fields = ("id", "name", "account_id")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[CarrierAccount], name: str, value: str) -> QuerySet[CarrierAccount]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
@@ -38,7 +45,7 @@ class SipTrunkFilterSet(NetBoxModelFilterSet):
         model = SipTrunk
         fields = ("id", "username", "server")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[SipTrunk], name: str, value: str) -> QuerySet[SipTrunk]:
         return queryset.filter(Q(username__icontains=value) | Q(description__icontains=value))
 
 
@@ -50,7 +57,7 @@ class E911AddressFilterSet(NetBoxModelFilterSet):
         model = E911Address
         fields = ("id", "name", "city", "state", "postal_code")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[E911Address], name: str, value: str) -> QuerySet[E911Address]:
         return queryset.filter(
             Q(name__icontains=value) | Q(full_name__icontains=value) | Q(street_name__icontains=value)
         )
@@ -64,7 +71,7 @@ class ExtensionFilterSet(NetBoxModelFilterSet):
         model = Extension
         fields = ("id", "number", "name")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Extension], name: str, value: str) -> QuerySet[Extension]:
         return queryset.filter(Q(number__icontains=value) | Q(name__icontains=value))
 
 
@@ -79,5 +86,5 @@ class PhoneNumberFilterSet(NetBoxModelFilterSet):
         model = PhoneNumber
         fields = ("id", "number", "cnam", "sms")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[PhoneNumber], name: str, value: str) -> QuerySet[PhoneNumber]:
         return queryset.filter(Q(number__icontains=value) | Q(description__icontains=value))

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from dcim.models import Site
+from django.db.models import Model
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from tenancy.models import Tenant
 from utilities.forms.fields import DynamicModelChoiceField, TagFilterField
@@ -79,7 +80,7 @@ _OPTIONAL_FKS = {
 }
 
 
-def _model_form(model):
+def _model_form(model: type[Model]) -> type[NetBoxModelForm]:
     attrs = {
         fk: DynamicModelChoiceField(queryset=_FK_QUERYSETS[fk](), required=fk not in _OPTIONAL_FKS[model])
         for fk in FORM_FIELDS[model]
@@ -89,7 +90,7 @@ def _model_form(model):
     return type(f"{model.__name__}Form", (NetBoxModelForm,), attrs)
 
 
-def _filter_form(model):
+def _filter_form(model: type[Model]) -> type[NetBoxModelFilterSetForm]:
     return type(
         f"{model.__name__}FilterForm", (NetBoxModelFilterSetForm,), {"model": model, "tag": TagFilterField(model)}
     )

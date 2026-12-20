@@ -41,18 +41,18 @@ _EXTENSION = re.compile(r"[0-9]{2,8}")
 _CODEC = re.compile(r"[a-z0-9]+(;[a-z0-9]+)*")
 
 
-def validate_number(value):
+def validate_number(value: str | None) -> None:
     """A phone number as digits only, 10 to 15 of them (NANP without the 1, or E.164 without +)."""
     if not _DIGITS.fullmatch(value or ""):
         raise ValidationError("Must be 10 to 15 digits, with no spaces, dashes or +.")
 
 
-def validate_extension(value):
+def validate_extension(value: str | None) -> None:
     if not _EXTENSION.fullmatch(value or ""):
         raise ValidationError("Must be 2 to 8 digits.")
 
 
-def validate_codecs(value):
+def validate_codecs(value: str | None) -> None:
     """Codec names joined by ``;`` in preference order (``ulaw;g722``). Blank is the carrier default."""
     if value and not _CODEC.fullmatch(value):
         raise ValidationError("Must be lowercase codec names joined by ';', e.g. ulaw;g722.")
@@ -89,7 +89,7 @@ class CarrierAccount(_Base):
     def __str__(self):
         return self.name
 
-    def get_carrier_color(self):
+    def get_carrier_color(self) -> str | None:
         return CarrierChoices.colors.get(self.carrier)
 
 

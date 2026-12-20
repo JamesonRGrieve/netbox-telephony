@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from django.urls import path
+from django.db.models import Model
+from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from .models import MODELS
@@ -15,7 +16,7 @@ SLUGS = {
 }
 
 
-def _routes(model):
+def _routes(model: type[Model]) -> list[URLPattern]:
     name, v = model._meta.model_name, VIEWS[model]
     slug = SLUGS[name]
     return [

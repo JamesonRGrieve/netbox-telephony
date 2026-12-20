@@ -1,7 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from collections.abc import Callable
+from typing import Any
+
 from dcim.api.serializers import SiteSerializer
+from django.db.models import Model
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
+from rest_framework.serializers import BaseSerializer
 from tenancy.api.serializers import TenantSerializer
 from virtualization.api.serializers import VirtualMachineSerializer
 
@@ -12,7 +17,7 @@ _META = ["id", "url", "display"]
 _TAIL = ["tags", "custom_fields", "created", "last_updated"]
 
 
-def _nested(model):
+def _nested(model: type[Model]) -> type[NetBoxModelSerializer]:
     """The brief (nested) serializer of a plugin model, used by the models that point at it."""
     name = model._meta.model_name
     return type(
@@ -26,7 +31,7 @@ def _nested(model):
 
 
 _NESTED = {m: _nested(m) for m in (CarrierAccount, SipTrunk, E911Address, Extension, PhoneNumber)}
-_FK_SERIALIZERS = {
+_FK_SERIALIZERS: dict[str, Callable[..., BaseSerializer[Any]]] = {
     "account": lambda **kw: _NESTED[CarrierAccount](nested=True, **kw),
     "tenant": lambda **kw: TenantSerializer(nested=True, **kw),
     "pbx": lambda **kw: VirtualMachineSerializer(nested=True, **kw),
@@ -38,7 +43,7 @@ _FK_SERIALIZERS = {
 }
 
 
-def _serializer(model):
+def _serializer(model: type[Model]) -> type[NetBoxModelSerializer]:
     name = model._meta.model_name
     fields = [f for f in FORM_FIELDS[model] if f != "tags"]
     attrs = {"url": serializers.HyperlinkedIdentityField(view_name=f"plugins-api:netbox_telephony-api:{name}-detail")}

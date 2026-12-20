@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from typing import Any
 
+from django.db.models import Model
 from netbox.views import generic
 from netbox_services.detail import field_label
 
@@ -27,7 +28,7 @@ def _detail_fields(model: Any) -> Any:
     return get_extra_context
 
 
-def _views(model):
+def _views(model: type[Model]) -> dict[str, type[Any]]:
     """The five generic views of one model: detail, list, edit, delete, bulk delete."""
     qs = model.objects.all()
     fs = getattr(filtersets, f"{model.__name__}FilterSet")
