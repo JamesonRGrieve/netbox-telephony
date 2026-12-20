@@ -72,7 +72,7 @@ class _Base(NetBoxModel):
     class Meta:
         abstract = True
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse(f"plugins:netbox_telephony:{self._meta.model_name}", args=[self.pk])
 
 

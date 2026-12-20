@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 class _Namespace:
-    view_namespace = "plugins-api:netbox_telephony"
+    view_namespace: ClassVar[str] = "plugins-api:netbox_telephony"
 
 
 class _CRUD(
