@@ -2,6 +2,9 @@
 """Choice sets. Carrier-specific codes (VoIP.ms's getAuthTypes, getNAT, …) are mapped by the
 realizing provider; these hold the carrier-neutral meaning."""
 
+from __future__ import annotations
+
+from collections.abc import Sequence
 from typing import Any, ClassVar
 
 from utilities.choices import ChoiceSet
@@ -9,19 +12,19 @@ from utilities.choices import ChoiceSet
 
 class CarrierChoices(ChoiceSet):
     VOIPMS = "voipms"
-    CHOICES = ((VOIPMS, "VoIP.ms", "blue"),)
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((VOIPMS, "VoIP.ms", "blue"),)
 
 
 class TrunkAuthChoices(ChoiceSet):
     PASSWORD = "password"
     IP = "ip"
-    CHOICES = ((PASSWORD, "Username / password"), (IP, "Static IP"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((PASSWORD, "Username / password"), (IP, "Static IP"))
 
 
 class TrunkDeviceChoices(ChoiceSet):
     PBX = "pbx"
     PHONE = "phone"
-    CHOICES = ((PBX, "PBX / gateway"), (PHONE, "Phone / ATA / softphone"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((PBX, "PBX / gateway"), (PHONE, "Phone / ATA / softphone"))
 
 
 class DTMFChoices(ChoiceSet):
@@ -29,7 +32,12 @@ class DTMFChoices(ChoiceSet):
     RFC2833 = "rfc2833"
     INBAND = "inband"
     INFO = "info"
-    CHOICES = ((AUTO, "Auto"), (RFC2833, "RFC 2833"), (INBAND, "In-band"), (INFO, "SIP INFO"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (AUTO, "Auto"),
+        (RFC2833, "RFC 2833"),
+        (INBAND, "In-band"),
+        (INFO, "SIP INFO"),
+    )
 
 
 class NATChoices(ChoiceSet):
@@ -37,25 +45,25 @@ class NATChoices(ChoiceSet):
     NO = "no"
     ROUTE = "route"
     NEVER = "never"
-    CHOICES = ((YES, "Yes"), (NO, "No"), (ROUTE, "Route"), (NEVER, "Never"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((YES, "Yes"), (NO, "No"), (ROUTE, "Route"), (NEVER, "Never"))
 
 
 class RouteChoices(ChoiceSet):
     VALUE = "value"
     PREMIUM = "premium"
-    CHOICES = ((VALUE, "Value"), (PREMIUM, "Premium"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((VALUE, "Value"), (PREMIUM, "Premium"))
 
 
 class CountryChoices(ChoiceSet):
     CA = "CA"
     US = "US"
-    CHOICES = ((CA, "Canada"), (US, "United States"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((CA, "Canada"), (US, "United States"))
 
 
 class LanguageChoices(ChoiceSet):
     EN = "EN"
     FR = "FR"
-    CHOICES = ((EN, "English"), (FR, "French"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((EN, "English"), (FR, "French"))
 
 
 class AddressTypeChoices(ChoiceSet):

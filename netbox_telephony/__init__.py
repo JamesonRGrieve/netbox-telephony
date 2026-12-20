@@ -13,6 +13,8 @@ The PBX itself is a native ``virtualization.VirtualMachine``; businesses are nat
 are OpenBao KV path references, validated by :func:`validate_openbao_ref`.
 """
 
+from __future__ import annotations
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"
