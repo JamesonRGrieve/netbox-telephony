@@ -4,6 +4,10 @@
 # Core apps are named by `__first__`: NetBox 4.6 squashes their initial migrations under other names.
 # Standalone: depends on no other plugin's migrations. Extension.outbound_number is added after
 # PhoneNumber exists (the two point at each other).
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
@@ -11,6 +15,9 @@ from django.db import migrations, models
 
 import netbox_telephony.choices
 import netbox_telephony.models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 _BASE = [
     ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False)),
@@ -39,14 +46,14 @@ def _route():
 
 
 class Migration(migrations.Migration):
-    initial = True
-    dependencies = [
+    initial: bool = True
+    dependencies: list[tuple[str, str]] = [
         ("dcim", "__first__"),
         ("extras", "__first__"),
         ("tenancy", "__first__"),
         ("virtualization", "__first__"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="CarrierAccount",
             fields=[
