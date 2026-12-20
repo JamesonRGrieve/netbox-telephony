@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model validation against a real test database (no mocks)."""
 
+from typing import Any
+
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -22,13 +24,13 @@ from netbox_telephony.models import (
 )
 
 
-def make_vm(name):
+def make_vm(name: str) -> VirtualMachine:
     ctype = ClusterType.objects.get_or_create(name="PVE", slug="pve")[0]
     cluster = Cluster.objects.get_or_create(name="node", type=ctype)[0]
     return VirtualMachine.objects.create(name=name, cluster=cluster)
 
 
-def make_account(name="main"):
+def make_account(name: str = "main") -> CarrierAccount:
     return CarrierAccount.objects.create(
         name=name, carrier=CarrierChoices.VOIPMS, api_ref="prod/x/external/voipms/a/api"
     )
@@ -83,7 +85,7 @@ class SipTrunkTest(TestCase):
 
 
 class E911AddressTest(TestCase):
-    def _address(self, **kw):
+    def _address(self, **kw: Any) -> E911Address:
         base = {
             "name": "office",
             "full_name": "Example Co",

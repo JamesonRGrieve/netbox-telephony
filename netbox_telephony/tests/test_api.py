@@ -60,7 +60,7 @@ class E911AddressAPITest(*_CRUD):
     bulk_update_data: ClassVar[Any] = {"other_info": "updated"}
 
     @classmethod
-    def _addr(cls, name):
+    def _addr(cls, name: str) -> dict[str, str]:
         return {
             "name": name,
             "full_name": "Example Co",
