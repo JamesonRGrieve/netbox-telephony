@@ -26,7 +26,7 @@ def _fk(field: str, queryset: QuerySet[Model], label: str) -> django_filters.Mod
 
 class CarrierAccountFilterSet(NetBoxModelFilterSet):
     tenant_id = _fk("tenant", Tenant.objects.all(), "Tenant (ID)")
-    carrier = django_filters.MultipleChoiceFilter(choices=choices.CarrierChoices)
+    carrier: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=choices.CarrierChoices)
 
     class Meta:
         model = CarrierAccount
@@ -39,7 +39,7 @@ class CarrierAccountFilterSet(NetBoxModelFilterSet):
 class SipTrunkFilterSet(NetBoxModelFilterSet):
     account_id = _fk("account", CarrierAccount.objects.all(), "Carrier account (ID)")
     pbx_id = _fk("pbx", VirtualMachine.objects.all(), "PBX (ID)")
-    auth = django_filters.MultipleChoiceFilter(choices=choices.TrunkAuthChoices)
+    auth: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=choices.TrunkAuthChoices)
 
     class Meta:
         model = SipTrunk
@@ -51,7 +51,7 @@ class SipTrunkFilterSet(NetBoxModelFilterSet):
 
 class E911AddressFilterSet(NetBoxModelFilterSet):
     site_id = _fk("site", Site.objects.all(), "Site (ID)")
-    country = django_filters.MultipleChoiceFilter(choices=choices.CountryChoices)
+    country: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=choices.CountryChoices)
 
     class Meta:
         model = E911Address

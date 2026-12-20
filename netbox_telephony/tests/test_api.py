@@ -40,7 +40,7 @@ class CarrierAccountAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         for i in range(3):
             CarrierAccount.objects.create(name=f"acct{i}", carrier=CarrierChoices.VOIPMS)
         cls.create_data = [{"name": f"new{i}", "carrier": CarrierChoices.VOIPMS} for i in range(3)]
@@ -52,7 +52,7 @@ class SipTrunkAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         acct = CarrierAccount.objects.create(name="acct", carrier=CarrierChoices.VOIPMS)
         pbx = make_vm("pbx")
         for i in range(3):
@@ -81,7 +81,7 @@ class E911AddressAPITest(_CRUD):
         }
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         for i in range(3):
             E911Address.objects.create(**cls._addr(f"a{i}"))
         cls.create_data = [cls._addr(f"new{i}") for i in range(3)]
@@ -93,7 +93,7 @@ class ExtensionAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pbx = make_vm("pbx")
         for i in range(3):
             Extension.objects.create(pbx=pbx, number=f"10{i}", name=f"e{i}")
@@ -106,7 +106,7 @@ class PhoneNumberAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         acct = CarrierAccount.objects.create(name="acct", carrier=CarrierChoices.VOIPMS)
         biz = Tenant.objects.create(name="Example Co", slug="example-co")
         for i in range(3):

@@ -72,26 +72,26 @@ class _Base(NetBoxModel):
 
 
 class CarrierAccount(_Base):
-    name = models.CharField(max_length=100, unique=True)
-    carrier = models.CharField(max_length=16, choices=CarrierChoices)
+    name: models.CharField[str] = models.CharField(max_length=100, unique=True)
+    carrier: models.CharField[str] = models.CharField(max_length=16, choices=CarrierChoices)
     tenant = models.ForeignKey(
         "tenancy.Tenant", on_delete=models.PROTECT, null=True, blank=True, related_name="carrier_accounts"
     )
-    account_id = models.CharField(
+    account_id: models.CharField[str] = models.CharField(
         max_length=32, blank=True, help_text="The carrier's id for the account (VoIP.ms: the main account number)."
     )
-    api_ref = models.CharField(
+    api_ref: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         validators=[validate_openbao_ref],
         help_text="OpenBao path of the API credential (an `api` leaf: key, secret, endpoint).",
     )
-    description = models.CharField(max_length=200, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
     def get_carrier_color(self) -> str | None:
@@ -103,8 +103,12 @@ class SipTrunk(_Base):
         account_id: int
         pbx_id: int | None
 
-    account = models.ForeignKey(CarrierAccount, on_delete=models.PROTECT, related_name="trunks")
-    username = models.CharField(max_length=64, help_text="The sub-account's name at the carrier.")
+    account: models.ForeignKey[CarrierAccount] = models.ForeignKey(
+        CarrierAccount, on_delete=models.PROTECT, related_name="trunks"
+    )
+    username: models.CharField[str] = models.CharField(
+        max_length=64, help_text="The sub-account's name at the carrier."
+    )
     pbx = models.ForeignKey(
         "virtualization.VirtualMachine",
         on_delete=models.PROTECT,
@@ -113,54 +117,68 @@ class SipTrunk(_Base):
         related_name="sip_trunks",
         help_text="The PBX that registers as this trunk.",
     )
-    auth = models.CharField(max_length=16, choices=TrunkAuthChoices, default=TrunkAuthChoices.PASSWORD)
-    device_type = models.CharField(max_length=16, choices=TrunkDeviceChoices, default=TrunkDeviceChoices.PBX)
-    server = models.CharField(max_length=100, blank=True, help_text="The carrier server it registers to.")
-    codecs = models.CharField(max_length=100, blank=True, validators=[validate_codecs])
-    dtmf = models.CharField(max_length=16, choices=DTMFChoices, default=DTMFChoices.RFC2833)
-    nat = models.CharField(max_length=8, choices=NATChoices, default=NATChoices.YES)
-    international = models.BooleanField(default=False, help_text="Allow international calls.")
-    international_route = models.CharField(max_length=16, choices=RouteChoices, default=RouteChoices.VALUE)
-    canada_route = models.CharField(max_length=16, choices=RouteChoices, default=RouteChoices.VALUE)
-    music_on_hold = models.CharField(max_length=64, blank=True)
-    password_ref = models.CharField(
+    auth: models.CharField[str] = models.CharField(
+        max_length=16, choices=TrunkAuthChoices, default=TrunkAuthChoices.PASSWORD
+    )
+    device_type: models.CharField[str] = models.CharField(
+        max_length=16, choices=TrunkDeviceChoices, default=TrunkDeviceChoices.PBX
+    )
+    server: models.CharField[str] = models.CharField(
+        max_length=100, blank=True, help_text="The carrier server it registers to."
+    )
+    codecs: models.CharField[str] = models.CharField(max_length=100, blank=True, validators=[validate_codecs])
+    dtmf: models.CharField[str] = models.CharField(max_length=16, choices=DTMFChoices, default=DTMFChoices.RFC2833)
+    nat: models.CharField[str] = models.CharField(max_length=8, choices=NATChoices, default=NATChoices.YES)
+    international: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Allow international calls."
+    )
+    international_route: models.CharField[str] = models.CharField(
+        max_length=16, choices=RouteChoices, default=RouteChoices.VALUE
+    )
+    canada_route: models.CharField[str] = models.CharField(
+        max_length=16, choices=RouteChoices, default=RouteChoices.VALUE
+    )
+    music_on_hold: models.CharField[str] = models.CharField(max_length=64, blank=True)
+    password_ref: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         validators=[validate_openbao_ref],
         help_text="OpenBao path of the SIP password (needed unless auth is static IP).",
     )
-    description = models.CharField(max_length=200, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["account", "username"]
         verbose_name = "SIP trunk"
         constraints = (models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.account} {self.username}"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.auth == TrunkAuthChoices.PASSWORD and not self.password_ref:
             raise ValidationError({"password_ref": "A password-authenticated trunk needs its OpenBao path."})
 
 
 class E911Address(_Base):
-    name = models.CharField(max_length=100, unique=True, help_text="A label for the address.")
-    full_name = models.CharField(max_length=100, help_text="The name emergency services see.")
-    street_number = models.CharField(max_length=16)
-    street_name = models.CharField(max_length=100)
-    address_type = models.CharField(
+    name: models.CharField[str] = models.CharField(max_length=100, unique=True, help_text="A label for the address.")
+    full_name: models.CharField[str] = models.CharField(max_length=100, help_text="The name emergency services see.")
+    street_number: models.CharField[str] = models.CharField(max_length=16)
+    street_name: models.CharField[str] = models.CharField(max_length=100)
+    address_type: models.CharField[str] = models.CharField(
         max_length=16, choices=AddressTypeChoices, blank=True, help_text="Unit designator (with address_number)."
     )
-    address_number = models.CharField(max_length=16, blank=True)
-    city = models.CharField(max_length=100)
-    state = models.CharField(max_length=2, help_text="Province or state code (AB).")
-    country = models.CharField(max_length=2, choices=CountryChoices, default=CountryChoices.CA)
-    postal_code = models.CharField(max_length=10)
-    language = models.CharField(max_length=2, choices=LanguageChoices, default=LanguageChoices.EN)
-    email = models.EmailField(help_text="Where the e911 service sends notices.")
-    other_info = models.CharField(max_length=100, blank=True)
+    address_number: models.CharField[str] = models.CharField(max_length=16, blank=True)
+    city: models.CharField[str] = models.CharField(max_length=100)
+    state: models.CharField[str] = models.CharField(max_length=2, help_text="Province or state code (AB).")
+    country: models.CharField[str] = models.CharField(max_length=2, choices=CountryChoices, default=CountryChoices.CA)
+    postal_code: models.CharField[str] = models.CharField(max_length=10)
+    language: models.CharField[str] = models.CharField(
+        max_length=2, choices=LanguageChoices, default=LanguageChoices.EN
+    )
+    email: models.EmailField[str] = models.EmailField(help_text="Where the e911 service sends notices.")
+    other_info: models.CharField[str] = models.CharField(max_length=100, blank=True)
     site = models.ForeignKey(
         "dcim.Site", on_delete=models.SET_NULL, null=True, blank=True, related_name="e911_addresses"
     )
@@ -170,10 +188,10 @@ class E911Address(_Base):
         verbose_name = "E911 address"
         verbose_name_plural = "E911 addresses"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if bool(self.address_type) != bool(self.address_number):
             raise ValidationError({"address_number": "A unit needs both its type and its number."})
@@ -185,12 +203,12 @@ class Extension(_Base):
         inbound_numbers: RelatedManager[PhoneNumber]
 
     pbx = models.ForeignKey("virtualization.VirtualMachine", on_delete=models.PROTECT, related_name="extensions")
-    number = models.CharField(max_length=8, validators=[validate_extension])
-    name = models.CharField(max_length=100)
+    number: models.CharField[str] = models.CharField(max_length=8, validators=[validate_extension])
+    name: models.CharField[str] = models.CharField(max_length=100)
     tenant = models.ForeignKey(
         "tenancy.Tenant", on_delete=models.SET_NULL, null=True, blank=True, related_name="extensions"
     )
-    secret_ref = models.CharField(
+    secret_ref: models.CharField[str] = models.CharField(
         max_length=255, blank=True, validators=[validate_openbao_ref], help_text="OpenBao path of its SIP password."
     )
     outbound_number = models.ForeignKey(
@@ -201,13 +219,13 @@ class Extension(_Base):
         related_name="outbound_extensions",
         help_text="The number its outgoing calls show.",
     )
-    description = models.CharField(max_length=200, blank=True)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["pbx", "number"]
         constraints = (models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.number} {self.name}"
 
 
@@ -218,8 +236,10 @@ class PhoneNumber(_Base):
         destination_id: int | None
         outbound_extensions: RelatedManager[Extension]
 
-    number = models.CharField(max_length=15, unique=True, validators=[validate_number])
-    account = models.ForeignKey(CarrierAccount, on_delete=models.PROTECT, related_name="numbers")
+    number: models.CharField[str] = models.CharField(max_length=15, unique=True, validators=[validate_number])
+    account: models.ForeignKey[CarrierAccount] = models.ForeignKey(
+        CarrierAccount, on_delete=models.PROTECT, related_name="numbers"
+    )
     tenant = models.ForeignKey(
         "tenancy.Tenant",
         on_delete=models.PROTECT,
@@ -228,7 +248,7 @@ class PhoneNumber(_Base):
         related_name="phone_numbers",
         help_text="The business the number answers for.",
     )
-    trunk = models.ForeignKey(
+    trunk: models.ForeignKey[SipTrunk | None] = models.ForeignKey(
         SipTrunk,
         on_delete=models.SET_NULL,
         null=True,
@@ -236,10 +256,10 @@ class PhoneNumber(_Base):
         related_name="numbers",
         help_text="The trunk the carrier sends its calls down. Unset: the carrier's routing is not managed.",
     )
-    e911_address = models.ForeignKey(
+    e911_address: models.ForeignKey[E911Address | None] = models.ForeignKey(
         E911Address, on_delete=models.PROTECT, null=True, blank=True, related_name="numbers"
     )
-    destination = models.ForeignKey(
+    destination: models.ForeignKey[Extension | None] = models.ForeignKey(
         Extension,
         on_delete=models.SET_NULL,
         null=True,
@@ -247,17 +267,19 @@ class PhoneNumber(_Base):
         related_name="inbound_numbers",
         help_text="The extension its calls ring on the PBX.",
     )
-    cnam = models.BooleanField(default=False, help_text="Look up caller names (billed per lookup).")
-    sms = models.BooleanField(default=False)
-    description = models.CharField(max_length=200, blank=True)
+    cnam: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Look up caller names (billed per lookup)."
+    )
+    sms: models.BooleanField[bool] = models.BooleanField(default=False)
+    description: models.CharField[str] = models.CharField(max_length=200, blank=True)
 
     class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["number"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.number
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         trunk = self.trunk
         destination = self.destination
