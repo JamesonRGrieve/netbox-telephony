@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Any
+
 import django_tables2 as tables
+from django.db.models import Model
 from netbox.tables import NetBoxTable, columns
 
 from .forms import FORM_FIELDS
@@ -9,10 +12,10 @@ _LINKED = {"account", "tenant", "pbx", "trunk", "e911_address", "destination", "
 _CHOICES = {"carrier", "auth", "device_type", "dtmf", "nat", "international_route", "canada_route", "country"}
 
 
-def _table(model):
+def _table(model: type[Model]) -> type[NetBoxTable]:
     name = model._meta.model_name
     shown = [f for f in FORM_FIELDS[model] if f != "tags"]
-    attrs = {
+    attrs: dict[str, Any] = {
         "pk_link": tables.Column(accessor="pk", linkify=True, verbose_name="ID"),
         "tags": columns.TagColumn(url_name=f"plugins:netbox_telephony:{name}_list"),
     }

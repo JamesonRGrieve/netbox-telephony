@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Any
+
 from dcim.models import Site
 from django.db.models import Model
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
@@ -9,7 +11,7 @@ from virtualization.models import VirtualMachine
 from .models import CarrierAccount, E911Address, Extension, PhoneNumber, SipTrunk
 
 # Edit-form fields per model, and the FK fields that get a dynamic (API-backed) chooser.
-FORM_FIELDS = {
+FORM_FIELDS: dict[type[Model], list[str]] = {
     CarrierAccount: ["name", "carrier", "tenant", "account_id", "api_ref", "description", "tags"],
     SipTrunk: [
         "account",
@@ -71,7 +73,7 @@ _FK_QUERYSETS = {
     "site": Site.objects.all,
 }
 # Optional FKs per model; every other FK in FORM_FIELDS is required.
-_OPTIONAL_FKS = {
+OPTIONAL_FKS: dict[type[Model], set[str]] = {
     CarrierAccount: {"tenant"},
     SipTrunk: {"pbx"},
     E911Address: {"site"},
@@ -81,8 +83,8 @@ _OPTIONAL_FKS = {
 
 
 def _model_form(model: type[Model]) -> type[NetBoxModelForm]:
-    attrs = {
-        fk: DynamicModelChoiceField(queryset=_FK_QUERYSETS[fk](), required=fk not in _OPTIONAL_FKS[model])
+    attrs: dict[str, Any] = {
+        fk: DynamicModelChoiceField(queryset=_FK_QUERYSETS[fk](), required=fk not in OPTIONAL_FKS[model])
         for fk in FORM_FIELDS[model]
         if fk in _FK_QUERYSETS
     }

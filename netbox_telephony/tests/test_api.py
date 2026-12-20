@@ -16,17 +16,18 @@ class _Namespace:
     view_namespace = "plugins-api:netbox_telephony"
 
 
-_CRUD = (
+class _CRUD(
     _Namespace,
     APIViewTestCases.GetObjectViewTestCase,
     APIViewTestCases.ListObjectsViewTestCase,
     APIViewTestCases.CreateObjectViewTestCase,
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
-)
+):
+    pass
 
 
-class CarrierAccountAPITest(*_CRUD):
+class CarrierAccountAPITest(_CRUD):
     model = CarrierAccount
     brief_fields: ClassVar[Any] = ["carrier", "display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
@@ -38,7 +39,7 @@ class CarrierAccountAPITest(*_CRUD):
         cls.create_data = [{"name": f"new{i}", "carrier": CarrierChoices.VOIPMS} for i in range(3)]
 
 
-class SipTrunkAPITest(*_CRUD):
+class SipTrunkAPITest(_CRUD):
     model = SipTrunk
     brief_fields: ClassVar[Any] = ["account", "display", "id", "url", "username"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
@@ -54,7 +55,7 @@ class SipTrunkAPITest(*_CRUD):
         ]
 
 
-class E911AddressAPITest(*_CRUD):
+class E911AddressAPITest(_CRUD):
     model = E911Address
     brief_fields: ClassVar[Any] = ["display", "full_name", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"other_info": "updated"}
@@ -79,7 +80,7 @@ class E911AddressAPITest(*_CRUD):
         cls.create_data = [cls._addr(f"new{i}") for i in range(3)]
 
 
-class ExtensionAPITest(*_CRUD):
+class ExtensionAPITest(_CRUD):
     model = Extension
     brief_fields: ClassVar[Any] = ["display", "id", "number", "pbx", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
@@ -92,7 +93,7 @@ class ExtensionAPITest(*_CRUD):
         cls.create_data = [{"pbx": pbx.pk, "number": f"20{i}", "name": f"n{i}"} for i in range(3)]
 
 
-class PhoneNumberAPITest(*_CRUD):
+class PhoneNumberAPITest(_CRUD):
     model = PhoneNumber
     brief_fields: ClassVar[Any] = ["account", "display", "id", "number", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}

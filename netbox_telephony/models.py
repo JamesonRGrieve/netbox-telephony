@@ -15,8 +15,10 @@ SECRET POLICY: no password or API key is ever a field. ``*_ref`` fields hold Ope
 validated by :func:`validate_openbao_ref`.
 """
 
+from __future__ import annotations
+
 import re
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -39,6 +41,9 @@ from .choices import (
 _DIGITS = re.compile(r"[0-9]{10,15}")
 _EXTENSION = re.compile(r"[0-9]{2,8}")
 _CODEC = re.compile(r"[a-z0-9]+(;[a-z0-9]+)*")
+
+if TYPE_CHECKING:
+    from django.db.models.manager import RelatedManager
 
 
 def validate_number(value: str | None) -> None:
@@ -83,7 +88,7 @@ class CarrierAccount(_Base):
     )
     description = models.CharField(max_length=200, blank=True)
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["name"]
 
     def __str__(self):
@@ -94,6 +99,10 @@ class CarrierAccount(_Base):
 
 
 class SipTrunk(_Base):
+    if TYPE_CHECKING:
+        account_id: int
+        pbx_id: int | None
+
     account = models.ForeignKey(CarrierAccount, on_delete=models.PROTECT, related_name="trunks")
     username = models.CharField(max_length=64, help_text="The sub-account's name at the carrier.")
     pbx = models.ForeignKey(
@@ -122,7 +131,7 @@ class SipTrunk(_Base):
     )
     description = models.CharField(max_length=200, blank=True)
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["account", "username"]
         verbose_name = "SIP trunk"
         constraints = (models.UniqueConstraint(fields=["account", "username"], name="telephony_trunk_unique_username"),)
@@ -156,7 +165,7 @@ class E911Address(_Base):
         "dcim.Site", on_delete=models.SET_NULL, null=True, blank=True, related_name="e911_addresses"
     )
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "E911 address"
         verbose_name_plural = "E911 addresses"
@@ -171,6 +180,10 @@ class E911Address(_Base):
 
 
 class Extension(_Base):
+    if TYPE_CHECKING:
+        pbx_id: int
+        inbound_numbers: RelatedManager[PhoneNumber]
+
     pbx = models.ForeignKey("virtualization.VirtualMachine", on_delete=models.PROTECT, related_name="extensions")
     number = models.CharField(max_length=8, validators=[validate_extension])
     name = models.CharField(max_length=100)
@@ -190,7 +203,7 @@ class Extension(_Base):
     )
     description = models.CharField(max_length=200, blank=True)
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["pbx", "number"]
         constraints = (models.UniqueConstraint(fields=["pbx", "number"], name="telephony_extension_unique_number"),)
 
@@ -199,6 +212,12 @@ class Extension(_Base):
 
 
 class PhoneNumber(_Base):
+    if TYPE_CHECKING:
+        account_id: int
+        trunk_id: int | None
+        destination_id: int | None
+        outbound_extensions: RelatedManager[Extension]
+
     number = models.CharField(max_length=15, unique=True, validators=[validate_number])
     account = models.ForeignKey(CarrierAccount, on_delete=models.PROTECT, related_name="numbers")
     tenant = models.ForeignKey(
@@ -232,7 +251,7 @@ class PhoneNumber(_Base):
     sms = models.BooleanField(default=False)
     description = models.CharField(max_length=200, blank=True)
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["number"]
 
     def __str__(self):
@@ -240,9 +259,11 @@ class PhoneNumber(_Base):
 
     def clean(self):
         super().clean()
-        if self.trunk_id and self.account_id and self.trunk.account_id != self.account_id:
+        trunk = self.trunk
+        destination = self.destination
+        if trunk is not None and self.account_id and trunk.account_id != self.account_id:
             raise ValidationError({"trunk": "The trunk must be on the number's carrier account."})
-        if self.destination_id and self.trunk_id and self.trunk.pbx_id and self.destination.pbx_id != self.trunk.pbx_id:
+        if destination is not None and trunk is not None and trunk.pbx_id and destination.pbx_id != trunk.pbx_id:
             raise ValidationError({"destination": "The extension must be on the PBX the trunk serves."})
 
 
