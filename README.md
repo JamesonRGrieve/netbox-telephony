@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # netbox-telephony
 
-A NetBox 4.6 plugin that makes NetBox the source of truth for business telephony.
+A NetBox 4.6 and 4.7 plugin that makes NetBox the source of truth for business telephony.
 
 | Model | What it holds |
 |---|---|
