@@ -1,0 +1,7 @@
+{
+  "carrieraccount:api_list_objects": 12,
+  "e911address:api_list_objects": 12,
+  "extension:api_list_objects": 12,
+  "phonenumber:api_list_objects": 12,
+  "siptrunk:api_list_objects": 12
+}
