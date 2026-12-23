@@ -5,6 +5,7 @@ from django.db.models import Model
 from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
+from .bulk import bulk_for_lists
 from .models import MODELS
 from .views import VIEWS
 
@@ -39,3 +40,4 @@ def _routes(model: type[Model]) -> list[URLPattern]:
 
 
 urlpatterns: list[URLPattern] = [route for model in MODELS for route in _routes(model)]
+urlpatterns += bulk_for_lists(urlpatterns)
